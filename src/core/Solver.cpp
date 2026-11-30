@@ -243,7 +243,8 @@ namespace sgbust
                 if (stop || (MaxBeamSize && newBeamSize >= MaxBeamSize))
                     return;
 
-                auto [added, discarded] = SolveGrid(grid.Expand(), score, newGrids, stop);
+                Grid expandedGrid = std::move(const_cast<CompactGrid&>(grid)).Expand();
+                auto [added, discarded] = SolveGrid(expandedGrid, score, newGrids, stop);
 
                 newBeamSize += added;
                 totalDiscarded += discarded;

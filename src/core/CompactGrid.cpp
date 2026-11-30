@@ -67,10 +67,10 @@ namespace sgbust
         return (Width * Height * 3 + 7) / 8;
     }
 
-    Grid CompactGrid::Expand() const
+    Grid CompactGrid::Expand() &&
     {
         Grid grid(Width, Height);
-        grid.Solution = Solution;
+        grid.Solution = std::move(Solution);
 
         Block* blocks = grid.BlocksBegin();
 

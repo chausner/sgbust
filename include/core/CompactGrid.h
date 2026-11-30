@@ -24,7 +24,7 @@ namespace sgbust
         CompactGrid& operator=(CompactGrid&& grid) noexcept;
 
         std::size_t DataLength() const;
-        Grid Expand() const;
+        Grid Expand() &&;
 
     private:
         void Compact(const Grid& grid);
