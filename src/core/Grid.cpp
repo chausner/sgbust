@@ -154,8 +154,25 @@ namespace sgbust
 
     bool Grid::HasGroups(unsigned int minGroupSize) const
     {
+        // Fast paths
         if (minGroupSize <= 1)
             return !IsEmpty();
+        else if (minGroupSize == 2)
+        {
+            auto blocks = BlocksView();
+
+            for (unsigned int y = 0; y < Height; ++y)
+                for (unsigned int x = 0; x < Width; ++x)
+                {
+                    Block color = blocks[x, y];
+                    if (color != Block::None &&
+                        ((x != Width - 1 && blocks[x + 1, y] == color) ||
+                        (y != Height - 1 && blocks[x, y + 1] == color)))
+                        return true;
+                }
+
+            return false;
+        }
 
         auto blocks = const_cast<Grid*>(this)->BlocksView();
 
