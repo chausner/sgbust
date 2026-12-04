@@ -55,7 +55,7 @@ namespace sgbust
         minGroupSize = stream.get();
 
         if (minGroupSize < 1)
-            throw std::runtime_error("Invalid Bloc Grid File: minimal group size out-of-range.");
+            throw std::runtime_error("Invalid Bloc Grid File: minimum group size out-of-range.");
 
         Blocks = std::make_unique_for_overwrite<Block[]>(Width * Height);
 
