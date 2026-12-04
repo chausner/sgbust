@@ -54,6 +54,9 @@ namespace sgbust
 
     Solution& Solution::operator=(const Solution& solution)
     {
+        if (&solution == this)
+            return *this;
+
         if (solution.steps != nullptr)
         {
             int length = solution.GetLength();

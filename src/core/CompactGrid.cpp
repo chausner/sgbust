@@ -45,6 +45,9 @@ namespace sgbust
 
     CompactGrid& CompactGrid::operator=(const CompactGrid& grid)
     {
+        if (&grid == this)
+            return *this;
+
         Width = grid.Width;
         Height = grid.Height;
         Data = std::make_unique_for_overwrite<std::byte[]>(grid.DataLength());

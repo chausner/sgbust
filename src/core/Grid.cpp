@@ -85,6 +85,9 @@ namespace sgbust
 
     Grid& Grid::operator=(const Grid& grid)
     {
+        if (&grid == this)
+            return *this;
+
         if (Width * Height < grid.Width * grid.Height || Blocks == nullptr)
             Blocks = std::make_unique_for_overwrite<Block[]>(grid.Width * grid.Height);
 
