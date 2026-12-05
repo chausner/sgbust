@@ -157,7 +157,7 @@ namespace sgbust
                             continue;
 
                     adjacentBlocks.clear();
-                    GetAdjacentBlocksRecursive(blocks, adjacentBlocks, x, y);
+                    GetAdjacentBlocks(blocks, x, y, adjacentBlocks);
 
                     if (adjacentBlocks.size() >= minGroupSize)
                         groups.emplace_back(adjacentBlocks);                    
@@ -204,7 +204,7 @@ namespace sgbust
                         continue;
 
                     adjacentBlocks.clear();
-                    GetAdjacentBlocksRecursive(blocks, adjacentBlocks, x, y);
+                    GetAdjacentBlocks(blocks, x, y, adjacentBlocks);
 
                     if (adjacentBlocks.size() >= minGroupSize)
                     {
@@ -220,7 +220,7 @@ namespace sgbust
         return hasGroups;
     }
 
-    void Grid::GetAdjacentBlocksRecursive(BlocksSpan blocks, Group& group, unsigned char x, unsigned char y)
+    void Grid::GetAdjacentBlocks(BlocksSpan blocks, unsigned char x, unsigned char y, Group& group)
     {
         group.emplace_back(x, y);
 
@@ -229,13 +229,13 @@ namespace sgbust
         MarkBlockVisited(blocks[x, y]);
 
         if (x > 0 && blocks[x - 1, y] == color)
-            GetAdjacentBlocksRecursive(blocks, group, x - 1, y);
+            GetAdjacentBlocks(blocks, x - 1, y, group);
         if (y > 0 && blocks[x, y - 1] == color)
-            GetAdjacentBlocksRecursive(blocks, group, x, y - 1);
+            GetAdjacentBlocks(blocks, x, y - 1, group);
         if (x < blocks.extent(0) - 1 && blocks[x + 1, y] == color)
-            GetAdjacentBlocksRecursive(blocks, group, x + 1, y);
+            GetAdjacentBlocks(blocks, x + 1, y, group);
         if (y < blocks.extent(1) - 1 && blocks[x, y + 1] == color)
-            GetAdjacentBlocksRecursive(blocks, group, x, y + 1);
+            GetAdjacentBlocks(blocks, x, y + 1, group);
     }
 
     void Grid::RemoveGroup(const Group& group)

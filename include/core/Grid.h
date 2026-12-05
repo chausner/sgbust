@@ -83,7 +83,7 @@ namespace sgbust
         void Print(const Group* highlightedGroup = nullptr) const;
 
     private:
-        static void GetAdjacentBlocksRecursive(BlocksSpan blocks, Group& group, unsigned char x, unsigned char y);
+        static void GetAdjacentBlocks(BlocksSpan blocks, unsigned char x, unsigned char y, Group& group);
         void ShrinkToFit(unsigned char newWidth, unsigned char newHeight);
     };
 
