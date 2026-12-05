@@ -12,7 +12,22 @@
 
 namespace
 {
-    static constexpr char BlockVisited = 0b10000000;
+    static constexpr unsigned char BlockVisitedFlag = 0b10000000;
+
+    void MarkBlockVisited(sgbust::Block& block)
+    {
+        reinterpret_cast<unsigned char&>(block) |= BlockVisitedFlag;
+    }
+
+    void MarkBlockUnvisited(sgbust::Block& block)
+    {
+        reinterpret_cast<unsigned char&>(block) &= ~BlockVisitedFlag;
+    }
+
+    bool IsBlockVisited(const sgbust::Block& block)
+    {
+        return (static_cast<unsigned char>(block) & BlockVisitedFlag) != 0;
+    }
 }
 
 namespace sgbust
@@ -135,7 +150,7 @@ namespace sgbust
 
         for (unsigned char y = 0; y < Height; y++)
             for (unsigned char x = 0; x < Width; x++)
-                if ((static_cast<char>(blocks[x, y]) & BlockVisited) == 0 && blocks[x, y] != Block::None)
+                if (!IsBlockVisited(blocks[x, y]) && blocks[x, y] != Block::None)
                 {
                     if (minGroupSize > 1)
                         if (x != Width - 1 && y != Height - 1 && blocks[x, y] != blocks[x + 1, y] && blocks[x, y] != blocks[x, y + 1])
@@ -149,7 +164,7 @@ namespace sgbust
                 }
 
         for (Block& block : const_cast<Grid*>(this)->BlocksRange())
-            reinterpret_cast<char&>(block) &= ~BlockVisited;
+            MarkBlockUnvisited(block);
     }
 
     bool Grid::HasGroups(unsigned int minGroupSize) const
@@ -183,7 +198,7 @@ namespace sgbust
 
         for (unsigned char y = 0; y < Height; y++)
             for (unsigned char x = 0; x < Width; x++)
-                if ((static_cast<char>(blocks[x, y]) & BlockVisited) == 0 && blocks[x, y] != Block::None)
+                if (!IsBlockVisited(blocks[x, y]) && blocks[x, y] != Block::None)
                 {
                     if (x != Width - 1 && y != Height - 1 && blocks[x, y] != blocks[x + 1, y] && blocks[x, y] != blocks[x, y + 1])
                         continue;
@@ -200,7 +215,7 @@ namespace sgbust
 
     exit:
         for (Block& block : const_cast<Grid*>(this)->BlocksRange())
-            reinterpret_cast<char&>(block) &= ~BlockVisited;
+            MarkBlockUnvisited(block);
 
         return hasGroups;
     }
@@ -211,7 +226,7 @@ namespace sgbust
 
         Block color = blocks[x, y];
 
-        reinterpret_cast<char&>(blocks[x, y]) |= BlockVisited;
+        MarkBlockVisited(blocks[x, y]);
 
         if (x > 0 && blocks[x - 1, y] == color)
             GetAdjacentBlocksRecursive(blocks, group, x - 1, y);
