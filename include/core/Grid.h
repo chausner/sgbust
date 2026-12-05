@@ -1,7 +1,6 @@
 #pragma once
 
 #include <algorithm>
-#include <cstddef>
 #include <istream>
 #include <mdspan>
 #include <memory>
