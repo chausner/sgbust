@@ -20,7 +20,7 @@ namespace sgbust::cli
 
     struct ScoringOptions
     {
-        cli::ScoringType ScoringType = ScoringType::Greedy;
+        cli::ScoringType ScoringType = ScoringType::Potential;
         std::optional<sgbust::Polynomial> ScoringGroupScore;
         std::optional<int> ScoringClearanceBonus;
         std::optional<sgbust::Polynomial> ScoringLeftoverPenalty;

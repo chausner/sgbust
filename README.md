@@ -59,10 +59,10 @@ Since SameGame implementations exist with a variety of different scoring rules a
 sgbust requires the user to specify what to optimize for.
 The following scoring schemes are currently implemented and can be chosen via the `--scoring` parameter:
 
-* `greedy` (default)
+* `greedy`
   * A simple scoring scheme where game states are evaluated based on the current game score which is optimized greedily.
   * Fast.
-* `potential`
+* `potential` (default)
   * A more advanced variant of `greedy` where not only the current game score is optimized but also potential future scoring opportunities are taken into account.
   * This scheme is recommended for maximization of the final game score.
   * Slow.
