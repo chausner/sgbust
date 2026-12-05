@@ -42,6 +42,17 @@ namespace sgbust
         this->steps.get()[steps.size()] = 0xFF;
     }
 
+    Solution::Solution(std::span<const unsigned char> steps)
+    {
+        if (!steps.empty())
+        {
+            int length = steps.size();
+            this->steps = std::make_unique_for_overwrite<unsigned char[]>(length + 1);
+            std::ranges::copy(steps, this->steps.get());
+            this->steps[length] = 0xFF;
+        }
+    }
+
     Solution::Solution(const Solution& solution)
     {
         if (solution.steps != nullptr)

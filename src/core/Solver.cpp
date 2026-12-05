@@ -51,6 +51,8 @@ namespace sgbust
         if (!solutionPrefix.IsEmpty())
             ApplySolution(gridWithPrefix, initialScore, minGroupSize, solutionPrefix, scoring);
 
+        origGrid = &gridWithPrefix;
+
         grids.clear();
         grids[initialScore].emplace(gridWithPrefix);
 
@@ -65,7 +67,7 @@ namespace sgbust
         bool stop = false;
 
         if (!gridWithPrefix.HasGroups(minGroupSize))
-            CheckSolution(gridWithPrefix, initialScore, stop);
+            CheckSolution(gridWithPrefix, initialScore, 0, stop);
 
         if (!Quiet)
             PrintStats(0);
@@ -85,6 +87,8 @@ namespace sgbust
             if (stop)
                 break;
         }
+
+        origGrid = nullptr;
 
         if (bestScore.has_value())
             return SolverResult{ *bestScore, std::move(solution), std::move(*solutionGrid) };
@@ -297,7 +301,7 @@ namespace sgbust
 
         for (int i = 0; i < groups.size(); i++)
         {
-            Grid newGrid(grid.Width, grid.Height, grid.Blocks.get(), grid.Solution.Append(i));
+            Grid newGrid(grid.Width, grid.Height, grid.Blocks.get(), grid.Solution.Append(i, groups.size()));
             newGrid.RemoveGroup(groups[i]);
 
             if (ClearingSolutionsOnly && MaxDepth.has_value() && origNumColors + depth >= *MaxDepth)
@@ -315,7 +319,7 @@ namespace sgbust
             bool maxDepthReached = MaxDepth.has_value() && depth == *MaxDepth - 1;
 
             if (!newGrid.HasGroups(minGroupSize) || maxDepthReached)
-                CheckSolution(newGrid, newScore, stop);
+                CheckSolution(newGrid, newScore, depth + 1, stop);
             else
             {
                 if (ClearingSolutionsOnly)
@@ -337,7 +341,7 @@ namespace sgbust
         return std::make_tuple(numNewGridsInserted, numNewGridsDiscarded);
     }
 
-    void Solver::CheckSolution(const Grid& grid, Score score, bool& stop)
+    void Solver::CheckSolution(const Grid& grid, Score score, unsigned int solutionLength, bool& stop)
     {
         if (!stop && (!bestScore.has_value() || score.Value < *bestScore))
         {
@@ -349,9 +353,9 @@ namespace sgbust
             if (!stop && (!bestScore.has_value() || score.Value < *bestScore))
             {
                 bestScore = score.Value;
-                solution = solutionPrefix.Append(grid.Solution);
+                solution = solutionPrefix.Append(grid.Solution.Expand(*origGrid, minGroupSize, solutionLength));
                 solutionGrid = grid;
-                solutionGrid->Solution = solution;
+                solutionGrid->Solution = CompactSolution(solution, *origGrid, minGroupSize);
 
                 if (scoring->IsPerfectScore(score))
                     stop = true;

@@ -11,6 +11,7 @@ namespace sgbust
     {
         Solution() = default;
         Solution(std::string_view string);
+        Solution(std::span<const unsigned char> steps);
         Solution(const Solution& solution);
         Solution(Solution&& solution) noexcept = default;
         Solution& operator=(const Solution& solution);

@@ -153,7 +153,10 @@
     <ClCompile Include="src\cli\commands.cpp" />
     <ClCompile Include="src\cli\parser.cpp" />
     <ClCompile Include="src\cli\utils.cpp" />
+    <ClCompile Include="src\core\BitStreamReader.cpp" />
+    <ClCompile Include="src\core\BitStreamWriter.cpp" />
     <ClCompile Include="src\core\CompactGrid.cpp" />
+    <ClCompile Include="src\core\CompactSolution.cpp" />
     <ClCompile Include="src\core\Grid.cpp" />
     <ClCompile Include="src\core\MemoryUsage.cpp" />
     <ClCompile Include="src\core\Polynomial.cpp" />
@@ -168,7 +171,10 @@
     <ClInclude Include="include\cli\commands.h" />
     <ClInclude Include="include\cli\parser.h" />
     <ClInclude Include="include\cli\utils.h" />
+    <ClInclude Include="include\core\BitStreamReader.h" />
+    <ClInclude Include="include\core\BitStreamWriter.h" />
     <ClInclude Include="include\core\CompactGrid.h" />
+    <ClInclude Include="include\core\CompactSolution.h" />
     <ClInclude Include="include\core\Grid.h" />
     <ClInclude Include="include\core\MemoryUsage.h" />
     <ClInclude Include="include\core\Polynomial.h" />

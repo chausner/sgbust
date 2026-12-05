@@ -10,6 +10,7 @@
 #include <ostream>
 #include <vector>
 
+#include "core/CompactSolution.h"
 #include "core/Solution.h"
 
 namespace sgbust
@@ -48,10 +49,10 @@ namespace sgbust
         unsigned char Width;
         unsigned char Height;
         std::unique_ptr<Block[]> Blocks;
-        sgbust::Solution Solution;
+        sgbust::CompactSolution Solution;
 
         Grid(unsigned char width, unsigned char height);
-        Grid(unsigned char width, unsigned char height, const Block* blocks, sgbust::Solution solution);
+        Grid(unsigned char width, unsigned char height, const Block* blocks, sgbust::CompactSolution solution);
         Grid(std::istream& stream, unsigned int& minGroupSize);
         Grid(const Grid& grid);
         Grid(Grid&& grid) noexcept;

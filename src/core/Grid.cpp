@@ -39,7 +39,7 @@ namespace sgbust
     {
     }
 
-    Grid::Grid(unsigned char width, unsigned char height, const Block* blocks, sgbust::Solution solution) : 
+    Grid::Grid(unsigned char width, unsigned char height, const Block* blocks, sgbust::CompactSolution solution) :
         Width(width), 
         Height(height), 
         Blocks(std::make_unique_for_overwrite<Block[]>(width * height)), 

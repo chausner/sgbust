@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <memory>
 
+#include "core/CompactSolution.h"
 #include "core/Grid.h"
 
 namespace sgbust
@@ -13,7 +14,7 @@ namespace sgbust
         unsigned char Width;
         unsigned char Height;
         std::unique_ptr<std::byte[]> Data;
-        sgbust::Solution Solution;
+        sgbust::CompactSolution Solution;
 
         CompactGrid();
         CompactGrid(const CompactGrid& grid);
