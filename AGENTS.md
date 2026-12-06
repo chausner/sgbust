@@ -50,7 +50,7 @@ Update `CMakeLists.txt` and the Visual Studio project and filters when adding so
 
 ## Testing and Benchmarking Guidelines
 - No unit tests exist today.
-- For a solver smoke test, you may use `./build/sgbust solve grids/mini.bgf --max-beam-size 10000 --seed 0` (adapt as needed). Use a fixed `--seed` when generating grids for reproducible checks.
+- For a solver smoke test, you may use `./build/sgbust solve grids/fruuc.bgf --scoring-group-score n^2-4n+4 --max-beam-size 10000` (adapt as needed).
 - Large searches can quickly exhaust memory; when in doubt, pass `--max-beam-size` with a conservative value (e.g. <= 1000000) and increase as needed.
 - Passing `--json` to the `solve` command makes sgbust output a JSON object with the solution and stats to stdout. This is useful for automated testing and benchmarking. E.g.:
   ```json
@@ -65,7 +65,9 @@ Update `CMakeLists.txt` and the Visual Studio project and filters when adding so
       "peakMemoryMB": 11
   }
   ```
-- Use the `benchmark` command to run inbuilt benchmarks on randomly generated grids. E.g.:
+- Use the `benchmark` command to run inbuilt benchmarks on randomly generated grids.
+  Use a fixed `--seed` when generating grids for reproducible checks.
+  E.g.:
   ```powershell
   ./build/sgbust benchmark --width 10 --height 10 --num-colors 4 --min-group-size 3 --max-beam-size 100000 --scoring potential --scoring-group-score n^2-4n+4 --seed 0 --num-grids 10
   ```
