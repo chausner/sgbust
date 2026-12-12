@@ -12,16 +12,23 @@ BEAM_SIZES = (10_000, 100_000, 1_000_000)
 
 PARAMETER_SETS = (
     ParameterSet(
-        label="Greedy",
+        label="greedy",
         name_format="greedy-{max-beam-size}",
         args=("--scoring", "greedy", "--scoring-group-score", SCORING_GROUP_SCORE),
         sweep_args={"max-beam-size": BEAM_SIZES},
         connect_by="max-beam-size",
     ),
     ParameterSet(
-        label="Potential",
+        label="potential",
         name_format="potential-{max-beam-size}",
         args=("--scoring", "potential", "--scoring-group-score", SCORING_GROUP_SCORE),
+        sweep_args={"max-beam-size": BEAM_SIZES},
+        connect_by="max-beam-size",
+    ),
+    ParameterSet(
+        label="num-blocks-not-in-groups",
+        name_format="num-blocks-not-in-groups-{max-beam-size}",
+        args=("--scoring", "num-blocks-not-in-groups"),
         sweep_args={"max-beam-size": BEAM_SIZES},
         connect_by="max-beam-size",
     ),

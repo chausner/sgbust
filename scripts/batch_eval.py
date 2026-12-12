@@ -43,6 +43,7 @@ class AggregatedMetrics:
     combination: ParameterCombination
     avg_elapsed_seconds: float
     avg_best_score: float
+    avg_best_blocks: float
     avg_peak_memory_mb: Optional[float]
     runs: int
 
@@ -134,12 +135,17 @@ def aggregate_metrics(
     if not score_values:
         raise ValueError(f"No solution scores recorded for {combination.name}")
 
+    blocks_values = [metrics.best_solution.blocks for metrics in run_metrics if metrics.best_solution is not None]
+    if not blocks_values:
+        raise ValueError(f"No solution block counts recorded for {combination.name}")
+
     memory_values = [
         metrics.peak_memory_mb for metrics in run_metrics if metrics.peak_memory_mb is not None
     ]
 
     avg_elapsed = sum(elapsed_values) / len(elapsed_values)
     avg_score = sum(score_values) / len(score_values)
+    avg_blocks = sum(blocks_values) / len(blocks_values)
     avg_memory = (
         sum(memory_values) / len(memory_values) if memory_values else None
     )
@@ -148,6 +154,7 @@ def aggregate_metrics(
         combination=combination,
         avg_elapsed_seconds=avg_elapsed,
         avg_best_score=avg_score,
+        avg_best_blocks=avg_blocks,
         avg_peak_memory_mb=avg_memory,
         runs=len(elapsed_values),
     )
@@ -162,6 +169,7 @@ def write_results_csv(results: Sequence[AggregatedMetrics], destination: Path) -
             "args",
             "avg_elapsed_seconds",
             "avg_best_score",
+            "avg_best_blocks",
             "avg_peak_memory_mb",
             "runs",
         ])
@@ -173,6 +181,7 @@ def write_results_csv(results: Sequence[AggregatedMetrics], destination: Path) -
                     "args": ' '.join(str(arg) for arg in metrics.combination.args),
                     "avg_elapsed_seconds": metrics.avg_elapsed_seconds,
                     "avg_best_score": metrics.avg_best_score,
+                    "avg_best_blocks": metrics.avg_best_blocks,
                     "avg_peak_memory_mb": metrics.avg_peak_memory_mb,
                     "runs": metrics.runs,
                 }
@@ -188,7 +197,8 @@ def plot_results(
         print("No results to plot.")
         return
 
-    fig, (ax_time, ax_memory) = plt.subplots(1, 2, figsize=(16, 8))
+    fig, axes = plt.subplots(2, 2, figsize=(16, 8))
+    ((ax_time_score, ax_memory_score), (ax_time_blocks, ax_memory_blocks)) = axes
 
     colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
     line_styles = ("-", "--", "-.", ":")
@@ -199,6 +209,7 @@ def plot_results(
             times = []
             memory = []
             scores = []
+            blocks = []
             previous_index = points[0][0] - 1
             for index, metrics in points:
                 if index > previous_index + 1:
@@ -206,25 +217,40 @@ def plot_results(
                     times.append(float("nan"))
                     memory.append(float("nan"))
                     scores.append(float("nan"))
+                    blocks.append(float("nan"))
                 times.append(max(metrics.avg_elapsed_seconds, 1e-6))
                 memory.append(metrics.avg_peak_memory_mb)
                 scores.append(metrics.avg_best_score)
+                blocks.append(metrics.avg_best_blocks)
                 previous_index = index
 
             style = dict(color=color, marker="o", linestyle=line_styles[line_index % len(line_styles)])
-            ax_time.plot(times, scores, label=label if line_index == 0 else None, **style)
-            ax_memory.plot(memory, scores, **style)
+            ax_time_score.plot(times, scores, label=label if line_index == 0 else None, **style)
+            ax_memory_score.plot(memory, scores, **style)
+            ax_time_blocks.plot(times, blocks, label=label if line_index == 0 else None, **style)
+            ax_memory_blocks.plot(memory, blocks, **style)
 
-    ax_time.set_xscale("log")
-    ax_time.set_xlabel("Elapsed time (seconds, log scale)")
-    ax_time.set_ylabel("Best solution score")
-    ax_time.grid(True, which="both", linestyle="--", linewidth=0.5)
+    ax_time_score.set_xscale("log")
+    ax_time_score.set_xlabel("Elapsed time (seconds, log scale)")
+    ax_time_score.set_ylabel("Best solution score")
+    ax_time_score.grid(True, which="both", linestyle="--", linewidth=0.5)
 
-    ax_memory.set_xlabel("Peak memory (MB)")
-    ax_memory.set_ylabel("Best solution score")
-    ax_memory.grid(True, linestyle="--", linewidth=0.5)
+    ax_memory_score.set_xscale("log")
+    ax_memory_score.set_xlabel("Peak memory (MB, log scale)")
+    ax_memory_score.set_ylabel("Best solution score")
+    ax_memory_score.grid(True, linestyle="--", linewidth=0.5)
 
-    handles, labels = ax_time.get_legend_handles_labels()
+    ax_time_blocks.set_xscale("log")
+    ax_time_blocks.set_xlabel("Elapsed time (seconds, log scale)")
+    ax_time_blocks.set_ylabel("Best solution remaining blocks")
+    ax_time_blocks.grid(True, which="both", linestyle="--", linewidth=0.5)
+
+    ax_memory_blocks.set_xscale("log")
+    ax_memory_blocks.set_xlabel("Peak memory (MB, log scale)")
+    ax_memory_blocks.set_ylabel("Best solution remaining blocks")
+    ax_memory_blocks.grid(True, linestyle="--", linewidth=0.5)
+
+    handles, labels = ax_time_score.get_legend_handles_labels()
     if handles:
         fig.legend(handles, labels, loc="upper center", ncol=4)
 
@@ -334,11 +360,12 @@ def main():
 
         avg_time = aggregated.avg_elapsed_seconds
         avg_score = aggregated.avg_best_score
+        avg_blocks = aggregated.avg_best_blocks
         memory_mb = aggregated.avg_peak_memory_mb
         memory_info = f"{memory_mb:.2f} MB" if memory_mb is not None else "n/a"
         print(
             f"{combination.name}: time={avg_time:.3f}s, "
-            f"score={avg_score:.2f}, peak memory={memory_info}"
+            f"score={avg_score:.2f}, blocks={avg_blocks:.2f}, peak memory={memory_info}"
         )
 
     if args.output_csv is not None:
