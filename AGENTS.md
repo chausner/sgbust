@@ -8,6 +8,7 @@ sgbust is a C++23 command-line SameGame solver that uses multithreaded beam sear
 - `src/cli/*`: CLI commands, argument parsing, helpers.
 - `include/core/*` and `include/cli/*`: headers mirroring `src` layout.
 - `grids/`: sample `.bgf` puzzle files for experimentation and benchmarks.
+- `scripts/`: Python scripts for invoking sgbust and performing batch evaluations.
 - `.github/workflows/`: GitHub Actions CI workflows.
 
 ## Build, Test, and Development Commands
@@ -82,6 +83,8 @@ Update `CMakeLists.txt` and the Visual Studio project and filters when adding so
   Average number of blocks remaining: 18.00
   Speed: 0.37 grids/second (2.67 seconds/grid)
   ```
+- `scripts/sgbust.py` provides a Python wrapper for invoking sgbust and parsing the output.
+- `scripts/batch_eval.py` is a Python script for running batch evaluations of sgbust on multiple grids, computing statistics and exporting them as CSV or plotting them.
 
 ## Commit & Pull Request Guidelines
 - Commits: concise, imperative mood (e.g., "Print incremental progress"). Group related changes.

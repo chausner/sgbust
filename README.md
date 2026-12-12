@@ -171,6 +171,12 @@ Most of the parameters accepted by the `generate` and `solve` commands are suppo
 
 This will generate 1000 grids with the specified dimensions and parameters and solve them.
 
+### Batch evaluation
+
+The Python scripts in [`scripts`](scripts) can be used to invoke sgbust from Python,
+perform batch evaluations and parameter grid searches,
+and export results as CSV or plot them using matplotlib.
+
 ## Credits
 
 sgbust relies on the following third-party libraries:
