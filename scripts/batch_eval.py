@@ -2,6 +2,7 @@
 # requires-python = ">=3.15"
 # dependencies = [
 #     "matplotlib>=3.11.2",
+#     "openpyxl>=3.1.5",
 # ]
 # ///
 from __future__ import annotations
@@ -18,6 +19,8 @@ import traceback
 from typing import Iterable, Iterator, List, Optional, Sequence, Tuple
 
 lazy import matplotlib.pyplot as plt
+lazy from openpyxl import Workbook
+lazy from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from sgbust import SolveResult, run_sgbust_solve
 
@@ -161,32 +164,58 @@ def aggregate_metrics(
     )
 
 
+RESULT_COLUMNS = (
+    "series",
+    "args",
+    "avg_elapsed_seconds",
+    "avg_best_score",
+    "avg_best_blocks",
+    "avg_peak_memory_mb",
+    "runs",
+)
+
+
+def result_row(metrics: AggregatedMetrics) -> dict[str, str | float | int | None]:
+    return {
+        "series": metrics.combination.name,
+        "args": ' '.join(str(arg) for arg in metrics.combination.args),
+        "avg_elapsed_seconds": metrics.avg_elapsed_seconds,
+        "avg_best_score": metrics.avg_best_score,
+        "avg_best_blocks": metrics.avg_best_blocks,
+        "avg_peak_memory_mb": metrics.avg_peak_memory_mb,
+        "runs": metrics.runs,
+    }
+
+
 def write_results_csv(results: Sequence[AggregatedMetrics], destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
 
     with destination.open("w", newline="", encoding="utf-8") as csvfile:
-        writer = csv.DictWriter(csvfile, fieldnames=[
-            "series",
-            "args",
-            "avg_elapsed_seconds",
-            "avg_best_score",
-            "avg_best_blocks",
-            "avg_peak_memory_mb",
-            "runs",
-        ])
+        writer = csv.DictWriter(csvfile, fieldnames=RESULT_COLUMNS)
         writer.writeheader()
         for metrics in results:
-            writer.writerow(
-                {
-                    "series": metrics.combination.name,
-                    "args": ' '.join(str(arg) for arg in metrics.combination.args),
-                    "avg_elapsed_seconds": metrics.avg_elapsed_seconds,
-                    "avg_best_score": metrics.avg_best_score,
-                    "avg_best_blocks": metrics.avg_best_blocks,
-                    "avg_peak_memory_mb": metrics.avg_peak_memory_mb,
-                    "runs": metrics.runs,
-                }
-            )
+            writer.writerow(result_row(metrics)) # pyright: ignore[reportArgumentType]
+
+
+def write_results_xlsx(results: Sequence[AggregatedMetrics], destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
+    workbook = Workbook()
+    worksheet = workbook.active
+    assert worksheet is not None
+    worksheet.title = "sgbust batch evaluation"
+    worksheet.append(RESULT_COLUMNS)
+    for metrics in results:
+        row = result_row(metrics)
+        worksheet.append([row[column] for column in RESULT_COLUMNS])
+        # Preserve series names and arguments as text even if they start with '='.
+        for cell in worksheet[worksheet.max_row][:2]:
+            cell.data_type = "s"
+
+    table = Table(displayName="ResultsTable", ref=f"A1:G{worksheet.max_row}")
+    table.tableStyleInfo = TableStyleInfo(name="TableStyleMedium2", showRowStripes=True)
+    worksheet.add_table(table)
+    workbook.save(destination)
 
 
 def plot_results(
@@ -304,6 +333,11 @@ def parse_args() -> argparse.Namespace:
         help="Path to write aggregated results as CSV.",
     )
     parser.add_argument(
+        "--output-xlsx",
+        type=Path,
+        help="Path to write aggregated results as an Excel workbook.",
+    )
+    parser.add_argument(
         "--save-plot",
         type=Path,
         help="Path to save the plot as image.",
@@ -321,8 +355,8 @@ def parse_args() -> argparse.Namespace:
         parser.error(f"path to parameter definition file does not exists: {args.params}")
     if args.repeat < 1:
         parser.error("--repeat must be at least 1.")
-    if args.output_csv is None and args.save_plot is None and not args.show_plot:
-        parser.error("at least one of --output-csv, --save-plot, or --show-plot is required")
+    if not any([args.output_csv, args.output_xlsx, args.save_plot, args.show_plot]):
+        parser.error("at least one of --output-csv, --output-xlsx, --save-plot, or --show-plot is required")
 
     return args
 
@@ -375,6 +409,10 @@ def main():
     if args.output_csv is not None:
         write_results_csv(aggregated_results, args.output_csv)
         print(f"Wrote CSV results to {args.output_csv}.")
+
+    if args.output_xlsx is not None:
+        write_results_xlsx(aggregated_results, args.output_xlsx)
+        print(f"Wrote Excel results to {args.output_xlsx}.")
 
     if args.save_plot is not None or args.show_plot:
         plot_results(aggregated_results, args.save_plot, args.show_plot)
