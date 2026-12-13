@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from glob import glob
 from itertools import product
 from pathlib import Path
+import traceback
 from typing import Iterable, Iterator, List, Optional, Sequence, Tuple
 
 lazy import matplotlib.pyplot as plt
@@ -346,27 +347,30 @@ def main():
     aggregated_results: List[AggregatedMetrics] = []
 
     for combination in combinations:
-        runs: List[SolveResult] = []
+        try:
+            runs: List[SolveResult] = []
 
-        for grid in grids:
-            for repeat_index in range(args.repeat):
-                if args.repeat > 1:
-                    print(f"Repeat {repeat_index + 1} of {args.repeat}.")
-                run = run_solver(args.sgbust_path, grid, combination)
-                runs.append(run)
+            for grid in grids:
+                for repeat_index in range(args.repeat):
+                    if args.repeat > 1:
+                        print(f"Repeat {repeat_index + 1} of {args.repeat}.")
+                    run = run_solver(args.sgbust_path, grid, combination)
+                    runs.append(run)
 
-        aggregated = aggregate_metrics(runs, combination)
-        aggregated_results.append(aggregated)
+            aggregated = aggregate_metrics(runs, combination)
+            aggregated_results.append(aggregated)
 
-        avg_time = aggregated.avg_elapsed_seconds
-        avg_score = aggregated.avg_best_score
-        avg_blocks = aggregated.avg_best_blocks
-        memory_mb = aggregated.avg_peak_memory_mb
-        memory_info = f"{memory_mb:.2f} MB" if memory_mb is not None else "n/a"
-        print(
-            f"{combination.name}: time={avg_time:.3f}s, "
-            f"score={avg_score:.2f}, blocks={avg_blocks:.2f}, peak memory={memory_info}"
-        )
+            avg_time = aggregated.avg_elapsed_seconds
+            avg_score = aggregated.avg_best_score
+            avg_blocks = aggregated.avg_best_blocks
+            memory_mb = aggregated.avg_peak_memory_mb
+            memory_info = f"{memory_mb:.2f} MB" if memory_mb is not None else "n/a"
+            print(
+                f"{combination.name}: time={avg_time:.3f}s, "
+                f"score={avg_score:.2f}, blocks={avg_blocks:.2f}, peak memory={memory_info}"
+            )
+        except:
+            print(f"{combination.name} skipped due to exception:\n{traceback.format_exc()}")
 
     if args.output_csv is not None:
         write_results_csv(aggregated_results, args.output_csv)
